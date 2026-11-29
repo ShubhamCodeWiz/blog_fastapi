@@ -178,4 +178,5 @@ async def delete_blog(blog_id: int):
     async with aiosqlite.connect(DATABASE) as db:
         await db.execute("DELETE FROM blogs WHERE id = ?", (blog_id,))
         await db.commit()
+    await remove_image(blog["image"])
     return RedirectResponse(url="/", status_code=303)
