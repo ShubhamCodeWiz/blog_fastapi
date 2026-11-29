@@ -140,12 +140,7 @@ async def edit_blog(request: Request, blog_id: int):
 
 @app.post("/blogs/{blog_id}/edit")
 async def update_blog(request: Request, blog_id: int, title: str = Form(default=""), body: str = Form(default=""), image: UploadFile | None = File(default=None), remove: bool = Form(default=False)):
-    try:
-        blog = await get_blog(blog_id)
-    except HTTPException as exc:
-        if exc.status_code == 404:
-            raise HTTPException(status_code=500, detail="Post not found") from exc
-        raise
+    blog = await get_blog(blog_id)
     error = "" if title.strip() and body.strip() else "Please enter both a title and a body."
     filename = None
     status_code = 400
