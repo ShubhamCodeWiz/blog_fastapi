@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% set active_page = 'create' %}
+{% block title %}Create a New Post | NookBlog{% endblock %}
+{% block page_class %}form-page{% endblock %}
+{% block content %}
+<main class="form-main">
+    <div class="page-heading"><h1>Create a New Post</h1><p>Share your thoughts, ideas, or experiences with the world.</p></div>
+    <div class="form-panel">
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <form action="/blogs" method="post" enctype="multipart/form-data">
+            <label for="title">Title</label>
+            <input id="title" name="title" value="{{ title }}" placeholder="Enter post title" required>
+            <label for="image">Image</label>
+            <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="image-help">
+            <p class="field-hint" id="image-help">Upload a cover image for your post (JPG, PNG, or WebP; maximum 5 MB).</p>
+            <label for="body">Body</label>
+            <textarea id="body" name="body" rows="6" placeholder="Write your post here..." required>{{ body }}</textarea>
+            <div class="form-actions"><button class="primary-button" type="submit"><span aria-hidden="true">＋</span> Create Post</button><a class="cancel-link" href="/">Cancel</a></div>
+        </form>
+    </div>
+</main>
+{% endblock %}

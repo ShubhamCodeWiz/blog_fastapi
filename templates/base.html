@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NookBlog{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body class="{% block page_class %}{% endblock %}">
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="NookBlog home"><img src="{{ url_for('static', path='/branch.svg') }}" alt="">NookBlog</a>
+            <nav aria-label="Main navigation">
+                <a href="/" {% if active_page == 'home' %}aria-current="page"{% endif %}>Home</a>
+                <a href="/blogs/new" {% if active_page == 'create' %}aria-current="page"{% endif %}>Create Post</a>
+                <a href="/login" {% if active_page == 'login' %}aria-current="page"{% endif %}>Login</a>
+            </nav>
+        </div>
+    </header>
+    {% block content %}{% endblock %}
+</body>
+</html>

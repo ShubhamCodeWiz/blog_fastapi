@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Edit Post | NookBlog{% endblock %}
+{% block page_class %}form-page{% endblock %}
+{% block content %}
+<main class="form-main">
+    <div class="page-heading"><h1>Edit Post</h1><p>Make changes to your story.</p></div>
+    <div class="form-panel">
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <img class="edit-image" src="{{ url_for('static', path='/uploads/' ~ blog['image']) if blog['image'] else url_for('static', path='/default.svg') }}" alt="Current post image">
+        <form action="/blogs/{{ blog['id'] }}/edit" method="post" enctype="multipart/form-data">
+            <label for="title">Title</label>
+            <input id="title" name="title" value="{{ title }}" required>
+            <label for="image">Replace image</label>
+            <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="image-help">
+            <p class="field-hint" id="image-help">Optional: JPG, PNG, or WebP, maximum 5 MB.</p>
+            {% if blog['image'] %}<label class="checkbox-label"><input type="checkbox" name="remove" value="true"> Remove current image</label>{% endif %}
+            <label for="body">Body</label>
+            <textarea id="body" name="body" rows="6" required>{{ body }}</textarea>
+            <div class="form-actions"><button class="primary-button" type="submit">Save changes</button><a class="cancel-link" href="/">Cancel</a></div>
+        </form>
+    </div>
+</main>
+{% endblock %}

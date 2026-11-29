@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% set active_page = 'login' %}
+{% block title %}Login | NookBlog{% endblock %}
+{% block page_class %}form-page{% endblock %}
+{% block content %}
+<main class="form-main">
+    <div class="page-heading"><h1>Login</h1><p>Login is not available yet.</p></div>
+    <div class="form-panel">
+        <form>
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="Enter your email" disabled>
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="Enter your password" disabled>
+            <button class="primary-button" type="button" disabled>Login</button>
+        </form>
+    </div>
+</main>
+{% endblock %}

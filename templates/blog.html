@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% set active_page = 'home' %}
+{% block content %}
+<main>
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Stories, Ideas &amp;<br> Everyday Inspiration</h1>
+            <p>A simple space for thoughts, tips, and moments that matter.</p>
+        </div>
+        <img class="hero-branch" src="{{ url_for('static', path='/branch.svg') }}" alt="">
+    </section>
+    <section class="posts" aria-label="Blog posts">
+        {% for blog in blogs %}
+        <article class="post-card">
+            <img class="post-image" src="{{ url_for('static', path='/uploads/' ~ blog['image']) if blog['image'] else url_for('static', path='/default.svg') }}" alt="">
+            <div class="post-content">
+                <h2>{{ blog['title'] }}</h2>
+                <p class="post-body">{{ blog['body'] }}</p>
+                <div class="post-actions">
+                    <a class="edit-button" href="/blogs/{{ blog['id'] }}/edit">✎ <span>Edit</span></a>
+                    <form action="/blogs/{{ blog['id'] }}/delete" method="post" onsubmit="return confirm('Delete this post?')">
+                        <button class="delete-button" type="submit">⌫ <span>Delete</span></button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-state"><h2>There's room for your first story.</h2><p>No posts yet. Share a thought to get started.</p><a class="primary-button" href="/blogs/new">Create Post</a></div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}
