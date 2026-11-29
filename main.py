@@ -114,7 +114,7 @@ async def new_blog(request: Request):
 
 @app.post("/blogs")
 async def create_blog(request: Request, title: str = Form(default=""), body: str = Form(default=""), image: UploadFile | None = File(default=None)):
-    if not body.strip():
+    if not (title.strip() and body.strip()):
         return render_create(request, title, body, "Please enter both a title and a body.", 400)
     try:
         filename = await save_image(image)
