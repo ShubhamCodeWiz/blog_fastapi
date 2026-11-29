@@ -12,7 +12,7 @@
             <input id="title" name="title" value="{{ title }}" required>
             <label for="image">Replace image</label>
             <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="image-help">
-            <p class="field-hint" id="image-help">Optional: JPG, PNG, or WebP, maximum 5 MB.</p>
+            <p class="field-hint" id="image-help">Optional: JPG, PNG, or WebP, maximum 2 MB.</p>
             {% if blog['image'] %}<label class="checkbox-label"><input type="checkbox" name="remove" value="true"> Remove current image</label>{% endif %}
             <label for="body">Body</label>
             <textarea id="body" name="body" rows="6" required>{{ body }}</textarea>

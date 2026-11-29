@@ -14,7 +14,11 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE = BASE_DIR / "blogs.db"
 UPLOADS = BASE_DIR / "static" / "uploads"
-MAX_IMAGE_SIZE = 5 * 1024 * 1024
+MAX_IMAGE_SIZE = 2 * 1024 * 1024
+
+
+class ImageTooLarge(ValueError):
+    pass
 
 
 @asynccontextmanager
@@ -81,7 +85,7 @@ async def save_image(upload: UploadFile | None):
         raise ValueError("Please upload a JPG, PNG, or WebP image.")
     data = await upload.read(MAX_IMAGE_SIZE + 1)
     if len(data) > MAX_IMAGE_SIZE:
-        raise ValueError("Image must be 5 MB or smaller.")
+        raise ImageTooLarge("Image must be 2 MB or smaller.")
     converted = await run_in_threadpool(convert_image, data)
     filename = f"{uuid4().hex}.webp"
     await run_in_threadpool((UPLOADS / filename).write_bytes, converted)
@@ -110,10 +114,12 @@ async def new_blog(request: Request):
 
 @app.post("/blogs")
 async def create_blog(request: Request, title: str = Form(default=""), body: str = Form(default=""), image: UploadFile | None = File(default=None)):
-    if not title.strip() or not body.strip():
+    if not body.strip():
         return render_create(request, title, body, "Please enter both a title and a body.", 400)
     try:
         filename = await save_image(image)
+    except ImageTooLarge as exc:
+        return render_create(request, title, body, str(exc), 200)
     except ValueError as exc:
         return render_create(request, title, body, str(exc), 400)
     try:
@@ -134,16 +140,25 @@ async def edit_blog(request: Request, blog_id: int):
 
 @app.post("/blogs/{blog_id}/edit")
 async def update_blog(request: Request, blog_id: int, title: str = Form(default=""), body: str = Form(default=""), image: UploadFile | None = File(default=None), remove: bool = Form(default=False)):
-    blog = await get_blog(blog_id)
+    try:
+        blog = await get_blog(blog_id)
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            raise HTTPException(status_code=500, detail="Post not found") from exc
+        raise
     error = "" if title.strip() and body.strip() else "Please enter both a title and a body."
     filename = None
+    status_code = 400
     if not error:
         try:
             filename = await save_image(image)
+        except ImageTooLarge as exc:
+            error = str(exc)
+            status_code = 200
         except ValueError as exc:
             error = str(exc)
     if error:
-        return templates.TemplateResponse(request=request, name="edit.html", context={"blog": blog, "title": title, "body": body, "error": error}, status_code=400)
+        return templates.TemplateResponse(request=request, name="edit.html", context={"blog": blog, "title": title, "body": body, "error": error}, status_code=status_code)
     new_image = filename or (None if remove else blog["image"])
     try:
         async with aiosqlite.connect(DATABASE) as db:
@@ -163,5 +178,4 @@ async def delete_blog(blog_id: int):
     async with aiosqlite.connect(DATABASE) as db:
         await db.execute("DELETE FROM blogs WHERE id = ?", (blog_id,))
         await db.commit()
-    await remove_image(blog["image"])
     return RedirectResponse(url="/", status_code=303)

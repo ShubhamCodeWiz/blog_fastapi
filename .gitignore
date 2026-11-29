@@ -1,0 +1,28 @@
+# Python environments and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local configuration and credentials
+.env
+.env.*
+.aws/
+
+# Local databases
+*.db
+*.db-*
+*.sqlite3
+*.sqlite3-*
+
+# Generated caches and build artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# User-uploaded images
+static/uploads/
